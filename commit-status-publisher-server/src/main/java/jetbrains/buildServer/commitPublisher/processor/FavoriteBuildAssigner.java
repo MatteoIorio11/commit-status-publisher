@@ -6,9 +6,9 @@ import jetbrains.buildServer.serverSide.SBuild;
 import jetbrains.buildServer.vcs.SelectPrevBuildPolicy;
 import org.jetbrains.annotations.NotNull;
 
-public class FavoriteBuildsAssigner extends AbstractFavoriteBuildsAssigner{
+public class FavoriteBuildAssigner extends AbstractFavoriteBuildsAssigner{
 
-  public FavoriteBuildsAssigner(@NotNull FavoriteBuildsManager favoriteBuildsManager) {
+  public FavoriteBuildAssigner(@NotNull FavoriteBuildsManager favoriteBuildsManager) {
     super(favoriteBuildsManager);
   }
 
