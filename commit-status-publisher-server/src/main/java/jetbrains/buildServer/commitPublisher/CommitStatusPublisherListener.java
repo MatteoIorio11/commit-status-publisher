@@ -192,7 +192,9 @@ public class CommitStatusPublisherListener extends BuildServerAdapter implements
       build -> new PublishTask() {
         @Override
         public void run(@NotNull CommitStatusPublisher publisher, @NotNull BuildRevision revision) throws PublisherException {
-          publisher.buildFailureDetected(build, revision);
+          if (publisher.buildFailureDetected(build, revision)) {
+            myFavoriteBuildsAssigner.markAsFavorite(build);
+          }
         }
       }
     ));
