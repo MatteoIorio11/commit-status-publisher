@@ -34,6 +34,8 @@ import jetbrains.buildServer.BuildProblemTypes;
 import jetbrains.buildServer.BuildType;
 import jetbrains.buildServer.Used;
 import jetbrains.buildServer.commitPublisher.CommitStatusPublisher.Event;
+import jetbrains.buildServer.commitPublisher.processor.AbstractFavoriteBuildsAssigner;
+import jetbrains.buildServer.commitPublisher.processor.FavoriteBuildAssigner;
 import jetbrains.buildServer.messages.Status;
 import jetbrains.buildServer.serverSide.*;
 import jetbrains.buildServer.serverSide.MultiNodeTasks.PerformingTask;
@@ -83,6 +85,7 @@ public class CommitStatusPublisherListener extends BuildServerAdapter implements
   private final ServerResponsibility myServerResponsibility;
   private final MultiNodeTasks myMultiNodeTasks;
   private final ExecutorServices myExecutorServices;
+  private final AbstractFavoriteBuildsAssigner myFavoriteBuildsAssigner;
   private final ProjectManager myProjectManager;
   private final TeamCityNodes myTeamCityNodes;
   private final UserModel myUserModel;
@@ -114,7 +117,8 @@ public class CommitStatusPublisherListener extends BuildServerAdapter implements
                                        @NotNull ProjectManager projectManager,
                                        @NotNull TeamCityNodes teamCityNodes,
                                        @NotNull UserModel userModel,
-                                       @NotNull MultiNodeTasks multiNodeTasks) {
+                                       @NotNull MultiNodeTasks multiNodeTasks,
+                                       @NotNull FavoriteBuildAssigner favoriteBuildAssigner) {
     myPublisherManager = voterManager;
     myBuildHistory = buildHistory;
     myBuildsManager = buildsManager;
@@ -126,6 +130,7 @@ public class CommitStatusPublisherListener extends BuildServerAdapter implements
     myExecutorServices = executorServices;
     myProjectManager = projectManager;
     myUserModel = userModel;
+    myFavoriteBuildsAssigner = favoriteBuildAssigner;
     myEventTypes.putAll(Arrays.stream(Event.values()).collect(Collectors.toMap(Event::getName, et -> et)));
     myPublishingLocks = Striped.lazyWeakLock(TeamCityProperties.getInteger(LOCKS_STRIPES, LOCKS_STRIPES_DEFAULT));
 
