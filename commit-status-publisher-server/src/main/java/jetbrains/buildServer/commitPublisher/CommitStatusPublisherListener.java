@@ -118,7 +118,7 @@ public class CommitStatusPublisherListener extends BuildServerAdapter implements
                                        @NotNull TeamCityNodes teamCityNodes,
                                        @NotNull UserModel userModel,
                                        @NotNull MultiNodeTasks multiNodeTasks,
-                                       @NotNull FavoriteBuildAssigner favoriteBuildAssigner) {
+                                       @NotNull AbstractFavoriteBuildsAssigner favoriteBuildAssigner) {
     myPublisherManager = voterManager;
     myBuildHistory = buildHistory;
     myBuildsManager = buildsManager;

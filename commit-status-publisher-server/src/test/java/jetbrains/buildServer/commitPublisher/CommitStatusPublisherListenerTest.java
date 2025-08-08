@@ -27,6 +27,9 @@ import jetbrains.buildServer.BuildAgent;
 import jetbrains.buildServer.QueuedBuild;
 import jetbrains.buildServer.buildTriggers.vcs.ModificationDataBuilder;
 import jetbrains.buildServer.commitPublisher.CommitStatusPublisher.Event;
+import jetbrains.buildServer.commitPublisher.processor.AbstractFavoriteBuildsAssigner;
+import jetbrains.buildServer.commitPublisher.processor.FavoriteBuildAssigner;
+import jetbrains.buildServer.favoriteBuilds.FavoriteBuildsManager;
 import jetbrains.buildServer.messages.Status;
 import jetbrains.buildServer.serverSide.*;
 import jetbrains.buildServer.serverSide.buildDistribution.*;
@@ -56,6 +59,7 @@ import jetbrains.buildServer.vcs.impl.VcsRootInstanceImpl;
 import org.jdom.Element;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -63,6 +67,9 @@ import org.testng.annotations.Test;
 import static jetbrains.buildServer.commitPublisher.CommitStatusPublisherListener.*;
 import static jetbrains.buildServer.serverSide.impl.MultiNodeTasksDbImpl.PROCESS_TASKS_DELAY_MILLIS;
 import static org.assertj.core.api.BDDAssertions.then;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.only;
 
 @Test
 public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTestBase {
@@ -78,16 +85,22 @@ public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTest
   private final Consumer<Event> myEventProcessedCallback = event -> myLastEventProcessed = event;
   private Map<String, SVcsRoot> myRoots;
   private AtomicBoolean myCanStartBuilds = new AtomicBoolean(false);
+  private AbstractFavoriteBuildsAssigner  myFavoriteBuildsAssigner;
 
   @BeforeMethod
   public void setUp() throws Exception {
     super.setUp();
     myLastEventProcessed = null;
     myLogger = new PublisherLogger();
+    FavoriteBuildsManager favoriteBuildsManager = Mockito.mock(FavoriteBuildsManager.class);
+    doNothing().when(favoriteBuildsManager).tagBuild(any(), any());
+    myFavoriteBuildsAssigner = Mockito.mock(FavoriteBuildAssigner.class,
+      Mockito.withSettings().useConstructor(favoriteBuildsManager).defaultAnswer(Mockito.CALLS_REAL_METHODS));
+    doNothing().when(myFavoriteBuildsAssigner).markAsFavorite(any());
     myListener = new CommitStatusPublisherListener(myFixture.getEventDispatcher(), new PublisherManager(myServer), myFixture.getHistory(), myBuildsManager, myFixture.getBuildPromotionManager(), myProblems,
                                                    myFixture.getServerResponsibility(), myFixture.getSingletonService(ExecutorServices.class),
                                                    myFixture.getSingletonService(ProjectManager.class), myFixture.getSingletonService(TeamCityNodes.class),
-                                                   myFixture.getSingletonService(UserModel.class), myMultiNodeTasks);
+                                                   myFixture.getSingletonService(UserModel.class), myMultiNodeTasks, myFavoriteBuildsAssigner);
     myListener.setEventProcessedCallback(myEventProcessedCallback);
     myPublisher = new MockPublisher(myPublisherSettings, MockPublisherSettings.PUBLISHER_ID, myBuildType, myFeatureDescriptor.getId(),
                                     Collections.emptyMap(), myProblems, myLogger, myWebLinks);
@@ -236,6 +249,7 @@ public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTest
     waitForTasksToFinish(Event.FAILURE_DETECTED);
     then(myPublisher.getEventsReceived()).isEqualTo(Arrays.asList(Event.QUEUED, Event.STARTED, Event.FAILURE_DETECTED));
     then(myPublisher.isFailureReceived()).isTrue();
+    Mockito.verify(myFavoriteBuildsAssigner, only()).markAsFavorite(any());
   }
 
   public void should_publish_queued() {
@@ -792,6 +806,7 @@ public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTest
     waitFor(() -> getCntPostRequests() >= 8, TASK_COMPLETION_TIMEOUT_MS);
     assertEquals(8L, getCntPostRequests());
     waitForTasksToFinish(Event.FAILURE_DETECTED);
+    Mockito.verify(myFavoriteBuildsAssigner, only()).markAsFavorite(any());
 
     myPublisher.shouldFailToPublish(1);
     myFixture.finishBuild(runningBuild, false);
@@ -1004,6 +1019,7 @@ public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTest
 
     waitForTasksToFinish(Event.FINISHED);
     then(myPublisher.getEventsReceived()).containsExactly(Event.QUEUED, Event.FAILURE_DETECTED, Event.FINISHED);
+    Mockito.verify(myFavoriteBuildsAssigner, only()).markAsFavorite(any());
   }
 
   @Test
@@ -1095,6 +1111,7 @@ public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTest
     waitForTasksToFinish(Event.FAILURE_DETECTED);
     then(myPublisher.getEventsReceived()).isEqualTo(Arrays.asList(Event.QUEUED, Event.STARTED, Event.FINISHED, Event.FAILURE_DETECTED));
     then(myPublisher.isFailureReceived()).isTrue();
+    Mockito.verify(myFavoriteBuildsAssigner, only()).markAsFavorite(any());
   }
 
   // TODO: add test for test retries enabled in runtime (via service message)
@@ -1115,6 +1132,7 @@ public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTest
     waitForTasksToFinish(Event.FINISHED);
     then(myPublisher.getEventsReceived()).isEqualTo(Arrays.asList(Event.QUEUED, Event.STARTED, Event.FINISHED));
     then(myPublisher.isFailureReceived()).isFalse();
+
   }
 
   @DataProvider
