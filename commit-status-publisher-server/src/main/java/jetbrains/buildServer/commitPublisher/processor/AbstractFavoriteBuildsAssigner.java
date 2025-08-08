@@ -11,13 +11,13 @@ import org.jetbrains.annotations.NotNull;
 
 public abstract class AbstractFavoriteBuildsAssigner {
 
-  private final FavoriteBuildsManager myFavoriteBuildsManager;
+  protected final FavoriteBuildsManager myFavoriteBuildsManager;
 
   protected AbstractFavoriteBuildsAssigner(@NotNull  FavoriteBuildsManager favoriteBuildsManager) {
     myFavoriteBuildsManager = favoriteBuildsManager;
   }
 
-  private boolean shouldMarkAsFavorite(@NotNull SUser user) {
+  protected boolean shouldMarkAsFavorite(@NotNull SUser user) {
     return TeamCityProperties.getBoolean(Constants.SHOULD_AUTOMATICALLY_MARK_IMPORTANT_BUILDS_AS_FAVORITE) &&
       user.getBooleanProperty(new SimplePropertyKey(Constants.USER_AUTOMATICALLY_MARK_IMPORTANT_BUILDS_AS_FAVORITE_INTERNAL_PROPERTY));
   }
