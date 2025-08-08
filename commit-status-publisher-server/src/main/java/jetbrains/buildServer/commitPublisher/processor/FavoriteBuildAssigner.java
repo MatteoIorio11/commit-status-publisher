@@ -13,7 +13,7 @@ public class FavoriteBuildAssigner extends AbstractFavoriteBuildsAssigner{
   }
 
   @Override
-  void markAsFavorite(@NotNull SBuild build) {
+  public void markAsFavorite(@NotNull SBuild build) {
     final BuildPromotion buildPromotion = build.getBuildPromotion();
     build.getCommitters(SelectPrevBuildPolicy.SINCE_LAST_BUILD)
       .getUsers()

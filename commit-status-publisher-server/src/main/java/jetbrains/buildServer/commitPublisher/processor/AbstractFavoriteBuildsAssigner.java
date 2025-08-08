@@ -22,5 +22,5 @@ public abstract class AbstractFavoriteBuildsAssigner {
       user.getBooleanProperty(new SimplePropertyKey(Constants.USER_AUTOMATICALLY_MARK_IMPORTANT_BUILDS_AS_FAVORITE_INTERNAL_PROPERTY));
   }
 
-  abstract void markAsFavorite(@NotNull SBuild build) ;
+  abstract public void markAsFavorite(@NotNull SBuild build) ;
 }
