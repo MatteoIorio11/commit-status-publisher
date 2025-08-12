@@ -74,6 +74,7 @@ public class Constants {
   public static final String GITHUB_CUSTOM_CONTEXT_BUILD_PARAM = "teamcity.commitStatusPublisher.githubContext";
   public static final String GITHUB_CONTEXT = "github_context";
   public static final String USER_AUTOMATICALLY_MARK_IMPORTANT_BUILDS_AS_FAVORITE_INTERNAL_PROPERTY = "automaticallyMarkImportantBuildsAsFavorite";
+  public static final String BUILD_PULL_REQUEST_AUTHOR_PARAMETER = "teamcity.pullRequest.author";
 
 
 

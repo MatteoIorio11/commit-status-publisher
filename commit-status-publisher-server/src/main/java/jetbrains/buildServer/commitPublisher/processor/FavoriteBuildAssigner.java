@@ -1,5 +1,6 @@
 package jetbrains.buildServer.commitPublisher.processor;
 
+import jetbrains.buildServer.commitPublisher.Constants;
 import jetbrains.buildServer.favoriteBuilds.FavoriteBuildsManager;
 import jetbrains.buildServer.serverSide.BuildPromotion;
 import jetbrains.buildServer.serverSide.SBuild;
@@ -22,7 +23,7 @@ public class FavoriteBuildAssigner extends AbstractFavoriteBuildsAssigner{
   @Override
   public void markAsFavorite(@NotNull SBuild build) {
     final BuildPromotion buildPromotion = build.getBuildPromotion();
-    Optional.ofNullable(build.getParametersProvider().get("teamcity.pullRequest.author"))
+    Optional.ofNullable(build.getParametersProvider().get(Constants.BUILD_PULL_REQUEST_AUTHOR_PARAMETER))
             .ifPresent(pullRequestAuthor -> {
               build.getVcsRootEntries().stream()
                       .map(VcsRootInstanceEntry::getVcsRoot)
