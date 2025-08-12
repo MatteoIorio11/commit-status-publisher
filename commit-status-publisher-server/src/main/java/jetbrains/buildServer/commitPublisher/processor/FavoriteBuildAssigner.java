@@ -24,16 +24,16 @@ public class FavoriteBuildAssigner extends AbstractFavoriteBuildsAssigner{
   public void markAsFavorite(@NotNull SBuild build) {
     final BuildPromotion buildPromotion = build.getBuildPromotion();
     Optional.ofNullable(build.getParametersProvider().get(Constants.BUILD_PULL_REQUEST_AUTHOR_PARAMETER))
-            .ifPresent(pullRequestAuthor -> {
-              build.getVcsRootEntries().stream()
-                      .map(VcsRootInstanceEntry::getVcsRoot)
-                      .forEach(vcsRoot -> {
-                        myVcsRootUsernamesManager.getUsers(vcsRoot, pullRequestAuthor).stream()
-                                .filter(this::shouldMarkAsFavorite)
-                                .forEach(candidate -> {
-                                  myFavoriteBuildsManager.tagBuild(buildPromotion, candidate);
-                                });
-                      });
-            });
+      .ifPresent(pullRequestAuthor -> {
+        build.getVcsRootEntries().stream()
+          .map(VcsRootInstanceEntry::getVcsRoot)
+          .forEach(vcsRoot -> {
+            myVcsRootUsernamesManager.getUsers(vcsRoot, pullRequestAuthor).stream()
+              .filter(this::shouldMarkAsFavorite)
+              .forEach(candidate -> {
+                myFavoriteBuildsManager.tagBuild(buildPromotion, candidate);
+              });
+          });
+      });
   }
 }

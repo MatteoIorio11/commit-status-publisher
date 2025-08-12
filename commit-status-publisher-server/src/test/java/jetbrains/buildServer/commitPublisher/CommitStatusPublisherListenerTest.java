@@ -68,8 +68,7 @@ import static jetbrains.buildServer.commitPublisher.CommitStatusPublisherListene
 import static jetbrains.buildServer.serverSide.impl.MultiNodeTasksDbImpl.PROCESS_TASKS_DELAY_MILLIS;
 import static org.assertj.core.api.BDDAssertions.then;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.only;
+import static org.mockito.Mockito.*;
 
 @Test
 public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTestBase {
@@ -93,10 +92,12 @@ public class CommitStatusPublisherListenerTest extends CommitStatusPublisherTest
     myLastEventProcessed = null;
     myLogger = new PublisherLogger();
     FavoriteBuildsManager favoriteBuildsManager = Mockito.mock(FavoriteBuildsManager.class);
+    VcsRootUsernamesManager  vcsRootUsernamesManager = Mockito.mock(VcsRootUsernamesManager.class);
     doNothing().when(favoriteBuildsManager).tagBuild(any(), any());
     myFavoriteBuildsAssigner = Mockito.mock(FavoriteBuildAssigner.class,
-      Mockito.withSettings().useConstructor(favoriteBuildsManager).defaultAnswer(Mockito.CALLS_REAL_METHODS));
+      Mockito.withSettings().useConstructor(favoriteBuildsManager, vcsRootUsernamesManager).defaultAnswer(Mockito.CALLS_REAL_METHODS));
     doNothing().when(myFavoriteBuildsAssigner).markAsFavorite(any());
+    when(vcsRootUsernamesManager.getUsers(any(), any())).thenReturn(Collections.singletonList(myUser));
     myListener = new CommitStatusPublisherListener(myFixture.getEventDispatcher(), new PublisherManager(myServer), myFixture.getHistory(), myBuildsManager, myFixture.getBuildPromotionManager(), myProblems,
                                                    myFixture.getServerResponsibility(), myFixture.getSingletonService(ExecutorServices.class),
                                                    myFixture.getSingletonService(ProjectManager.class), myFixture.getSingletonService(TeamCityNodes.class),
