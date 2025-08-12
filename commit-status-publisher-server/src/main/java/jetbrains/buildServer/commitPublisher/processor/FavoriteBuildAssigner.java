@@ -3,22 +3,36 @@ package jetbrains.buildServer.commitPublisher.processor;
 import jetbrains.buildServer.favoriteBuilds.FavoriteBuildsManager;
 import jetbrains.buildServer.serverSide.BuildPromotion;
 import jetbrains.buildServer.serverSide.SBuild;
-import jetbrains.buildServer.vcs.SelectPrevBuildPolicy;
+import jetbrains.buildServer.vcs.VcsRootInstanceEntry;
+import jetbrains.buildServer.vcs.VcsRootUsernamesManager;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Optional;
 
 public class FavoriteBuildAssigner extends AbstractFavoriteBuildsAssigner{
 
-  public FavoriteBuildAssigner(@NotNull FavoriteBuildsManager favoriteBuildsManager) {
+  private final VcsRootUsernamesManager myVcsRootUsernamesManager;
+
+  public FavoriteBuildAssigner(@NotNull FavoriteBuildsManager favoriteBuildsManager,
+                               @NotNull VcsRootUsernamesManager vcsRootUsernamesManager) {
     super(favoriteBuildsManager);
+    myVcsRootUsernamesManager = vcsRootUsernamesManager;
   }
 
   @Override
   public void markAsFavorite(@NotNull SBuild build) {
     final BuildPromotion buildPromotion = build.getBuildPromotion();
-    build.getCommitters(SelectPrevBuildPolicy.SINCE_LAST_BUILD)
-      .getUsers()
-      .stream()
-      .filter(this::shouldMarkAsFavorite)
-      .forEach(user -> myFavoriteBuildsManager.tagBuild(buildPromotion, user));
+    Optional.ofNullable(build.getParametersProvider().get("teamcity.pullRequest.author"))
+            .ifPresent(pullRequestAuthor -> {
+              build.getVcsRootEntries().stream()
+                      .map(VcsRootInstanceEntry::getVcsRoot)
+                      .forEach(vcsRoot -> {
+                        myVcsRootUsernamesManager.getUsers(vcsRoot, pullRequestAuthor).stream()
+                                .filter(this::shouldMarkAsFavorite)
+                                .forEach(candidate -> {
+                                  myFavoriteBuildsManager.tagBuild(buildPromotion, candidate);
+                                });
+                      });
+            });
   }
 }
